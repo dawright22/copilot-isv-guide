@@ -328,20 +328,22 @@ Sources: [WIQD walkthrough](https://microsoft.github.io/wiqd/getting-started/bui
 
 ## 8. Choose a distribution path
 
-```mermaid
-flowchart TD
-    A[Who needs the integration?] --> B[Selected test users]
-    A --> C[One organisation catalogue]
-    A --> D[External customers]
-    B --> E[Approved direct sharing]
-    C --> F[Organisation submission then admin decision]
-    D --> G[Check package and capability eligibility]
-    G --> H[Partner Center public certification route]
-    H --> I[Customer acquisition, approval, consent and connection]
-    D --> J{Sell through Microsoft commerce?}
-    J -->|Yes| K[Select commercial offer and implement its lifecycle]
-    J -->|No| L[Disclose existing licensing or external purchase]
-```
+First choose **who needs access**:
+
+| Audience | Distribution route | What happens next |
+|---|---|---|
+| Selected test users | Approved direct sharing of a shared deployment with `wiqd plugin share` | Testers complete the supported installation, sign-in and connection steps |
+| One organisation's catalogue | Submit with `wiqd plugin publish --env dev` | An administrator reviews the submission; approval and user availability are separate steps |
+| External customers | Confirm package/capability eligibility, then use the supported Partner Center public publishing route | Complete certification and confirm the listing is live; customers still need acquisition, approval where required, consent and connections |
+
+For external customers, make a **separate commercial decision**:
+
+| Commercial model | Required action |
+|---|---|
+| Sell the service through Microsoft Marketplace | Select the appropriate commercial offer and implement its purchase, entitlement and subscription lifecycle; see Section 9 |
+| Do not sell the service through Microsoft Marketplace | Disclose any existing licence or external purchase requirements; do not imply the plugin listing grants a service subscription |
+
+Distribution determines how customers obtain the integration. Commerce determines how they buy the service. Selecting one does not complete the other.
 
 For organisation catalogue submission, inspect the selected YAML `publish:` lifecycle and obtain its own approval before `wiqd plugin publish --env dev`. Sharing, submission, administrator approval and end-user availability are different states.
 
