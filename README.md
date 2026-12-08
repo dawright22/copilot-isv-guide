@@ -20,7 +20,9 @@ It uses synthetic fixtures and a fixed demo actor, not real authentication.
 
 ## Run locally
 
-With Node.js 22+ and npm installed, from the repository root in PowerShell:
+With Node.js 22+ and npm installed, start from the repository root.
+
+**Windows (PowerShell):**
 
 ```powershell
 Set-Location '.\sample'
@@ -29,10 +31,27 @@ npm test
 npm start
 ```
 
-In another terminal:
+**Linux (Bash):**
+
+```bash
+cd ./sample
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm start
+```
+
+In another terminal, check the running server.
+
+**Windows (PowerShell):**
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:3000/health'
+```
+
+**Linux (Bash; requires curl):**
+
+```bash
+curl --fail --silent --show-error http://127.0.0.1:3000/health
 ```
 
 Stop with Ctrl+C. Do not tunnel or publicly expose the unauthenticated sample.

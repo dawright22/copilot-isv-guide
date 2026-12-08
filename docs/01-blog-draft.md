@@ -83,8 +83,10 @@ Use Work IQ Dev Tools (WIQD) to author the supported plugin package rather than 
 
 For example, after creating the project and registering an OAuth configuration:
 
-```powershell
-wiqd plugin add connector --name "Deployment Review" --description "Inspect plans and request human review" --url $mcpUrl --auth-type oauth --auth-reference-id $oauthConfigId
+The commands below work in Windows PowerShell and Linux Bash once `$mcpUrl` and `$oauthConfigId` have been set using the [shell-specific setup in the technical guide](02-technical-guide.md#source-authoring):
+
+```sh
+wiqd plugin add connector --name "Deployment Review" --description "Inspect plans and request human review" --url "$mcpUrl" --auth-type oauth --auth-reference-id "$oauthConfigId"
 wiqd plugin validate --mode source --env dev
 ```
 

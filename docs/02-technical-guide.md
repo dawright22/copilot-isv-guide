@@ -17,7 +17,9 @@ The Microsoft 365 sections are documentation-grounded instructions, not a claim 
 | Distribution | Route decision and submission checklist | Eligibility confirmation, authorised submission and customer verification |
 | Commerce | SaaS separation and lifecycle requirements | Offer-specific design, implementation and commercial review |
 
-**Assumptions:** Node.js 22 or later; PowerShell examples; a development/test tenant with support for the selected plugin capabilities; an authorised developer; no production Azure deployment. The local demo requires no Azure or Microsoft 365 sign-in.
+**Assumptions:** Node.js 22 or later; Windows PowerShell or Linux Bash; a development/test tenant with support for the selected plugin capabilities; an authorised developer; no production Azure deployment. Linux health checks use `curl`; file hashing uses `sha256sum`. The local demo requires no Azure or Microsoft 365 sign-in.
+
+Choose the command block for your shell; do not run both alternatives. Blocks labelled `sh` contain commands shared by PowerShell and Bash. Relative paths in prose use `/`; use the shell-specific path syntax shown in executable examples.
 
 ## 2. Understand the components
 
@@ -65,7 +67,7 @@ Review the result and explicitly request installation only if wanted:
 /git-ape-skills install agent-building
 ```
 
-Choose project or personal scope, approve the pinned revision/file/destination preview, then reload and verify client discovery. These are **Git-Ape conversational skill requests**, not PowerShell commands or Microsoft 365 registry submissions.
+Choose project or personal scope, approve the pinned revision/file/destination preview, then reload and verify client discovery. These are **Git-Ape conversational skill requests**, not shell commands or Microsoft 365 registry submissions.
 
 Once available, a bounded authoring request is:
 
@@ -81,18 +83,40 @@ References: [README installation and community boundaries](https://github.com/Az
 
 ## 4. Run the synthetic MCP reference implementation
 
-Clone or download this repository, then open PowerShell in its `sample` directory:
+Clone or download this repository. From its root, enter the sample directory.
+
+**Windows (PowerShell):**
 
 ```powershell
+Set-Location '.\sample'
+```
+
+**Linux (Bash):**
+
+```bash
+cd ./sample
+```
+
+**Both shells:**
+
+```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm start
 ```
 
-In another terminal:
+In another terminal, check the running server.
+
+**Windows (PowerShell):**
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:3000/health'
+```
+
+**Linux (Bash):**
+
+```bash
+curl --fail --silent --show-error http://127.0.0.1:3000/health
 ```
 
 Expected health fields: `status=local-demo`, `authentication=none`. Stop the server with Ctrl+C. Port 3000 must be free. The tests choose an ephemeral port and close it themselves.
@@ -136,10 +160,18 @@ Source patterns: [MCP SDK](https://github.com/modelcontextprotocol/typescript-sd
 
 You have tested the **server**. Now inspect the separate instructions intended for **Copilot**. There is nothing to install or run in this step.
 
-In another PowerShell terminal, open the repository's `sample` directory, as in Step 4. Display the skill file:
+In another terminal, open the repository's `sample` directory, as in Step 4. Display the skill file.
+
+**Windows (PowerShell):**
 
 ```powershell
 Get-Content -LiteralPath '.\skills\review-deployment-plan\SKILL.md'
+```
+
+**Linux (Bash):**
+
+```bash
+cat ./skills/review-deployment-plan/SKILL.md
 ```
 
 `SKILL.md` is a Markdown document, not a Node.js script. It tells a compatible AI host how to carry out a review using the tools implemented in `server.mjs`.
@@ -156,7 +188,7 @@ This table explains the intended workflow; it is **not** a conversation you can 
 
 The distinction matters: the skill asks Copilot to obtain confirmation, but the server does not enforce that conversational confirmation. Any local client can call the demo's `request_review` directly. This is acceptable only for the bounded synthetic review-request example; consequential operations need server-enforced approval.
 
-**At the end of this step:** you have inspected the instructions, not installed or evaluated them. The file remains ordinary source in `sample\skills\review-deployment-plan\SKILL.md`.
+**At the end of this step:** you have inspected the instructions, not installed or evaluated them. The file remains ordinary source in `sample/skills/review-deployment-plan/SKILL.md`.
 
 **The runnable local walkthrough ends here.** Sections 6 and 7 describe additional integration work: implement an authenticated remote service, then create a Microsoft 365 plugin containing this skill and a reference to that service. Section 7 explains where to put the skill in the generated plugin and how to [test its behaviour in Copilot](#evaluate-the-skill-in-the-target-host). That remote implementation is not supplied by this repository; do not expose the unauthenticated local server as a shortcut.
 
@@ -214,9 +246,9 @@ References: [remote-plugin authentication](https://learn.microsoft.com/plugins/c
 
 WIQD observed for this draft: `1.1.0-alpha.20261117.1`. This is a preview/alpha toolchain observation, not a recommendation to deploy that release. Confirm an approved supported release and accept preview dependencies before authoring.
 
-Inspect the commands before using them:
+Inspect the commands before using them (same commands in PowerShell and Bash):
 
-```powershell
+```sh
 wiqd --version
 wiqd plugin create --help
 wiqd plugin add connector --help
@@ -233,15 +265,27 @@ Install WIQD only through a separately approved [official installation process](
 
 From an approved new, empty parent directory:
 
+**Windows (PowerShell):**
+
 ```powershell
 wiqd plugin create --name git-ape-review
 Set-Location '.\git-ape-review'
 wiqd plugin add skill --name "Review Deployment Plan"
 ```
 
-Inspect the returned skill path, expected in this documented format at `appPackage\skills\review-deployment-plan\SKILL.md`. Replace its scaffold body with the companion skill. Preserve required manifest registration and supported format.
+**Linux (Bash):**
+
+```bash
+wiqd plugin create --name git-ape-review &&
+  cd ./git-ape-review &&
+  wiqd plugin add skill --name "Review Deployment Plan"
+```
+
+Inspect the returned skill path, expected in this documented format at `appPackage/skills/review-deployment-plan/SKILL.md`. Replace its scaffold body with the companion skill. Preserve required manifest registration and supported format.
 
 After you have independently implemented and tested the authenticated remote service and registered its OAuth configuration, set these values locally:
+
+**Windows (PowerShell):**
 
 ```powershell
 $mcpUrl = 'https://your-approved-test-host.example/mcp'
@@ -249,9 +293,24 @@ $oauthConfigId = 'REPLACE_WITH_REGISTERED_CONFIGURATION_ID'
 if ($mcpUrl.Contains('.example') -or $oauthConfigId.StartsWith('REPLACE_')) {
     throw 'Configure a real authenticated test endpoint and registered OAuth reference first.'
 }
-wiqd plugin add connector --name "Deployment Review" --description "Inspect plans and request human review" --url $mcpUrl --auth-type oauth --auth-reference-id $oauthConfigId
+wiqd plugin add connector --name "Deployment Review" --description "Inspect plans and request human review" --url "$mcpUrl" --auth-type oauth --auth-reference-id "$oauthConfigId"
 wiqd plugin validate --mode source --env dev
 ```
+
+**Linux (Bash):**
+
+```bash
+mcpUrl='https://your-approved-test-host.example/mcp'
+oauthConfigId='REPLACE_WITH_REGISTERED_CONFIGURATION_ID'
+if [[ -z "$mcpUrl" || -z "$oauthConfigId" || "$mcpUrl" == *".example"* || "$oauthConfigId" == REPLACE_* ]]; then
+  printf '%s\n' 'Configure a real authenticated test endpoint and registered OAuth reference first.' >&2
+  exit 1
+fi
+wiqd plugin add connector --name "Deployment Review" --description "Inspect plans and request human review" --url "$mcpUrl" --auth-type oauth --auth-reference-id "$oauthConfigId" &&
+  wiqd plugin validate --mode source --env dev
+```
+
+Replace the example assignments before running either block. The Bash guard exits the current shell or script on placeholders; it does not call WIQD. These checks catch example values, not endpoint security or OAuth-registration validity.
 
 Those are connector references, not deployment commands. Explicit `--auth-type oauth` avoids accidentally choosing anonymous access or inferring a preview-only connection-vault type.
 
@@ -263,9 +322,9 @@ For a fixed toolset, package tool definitions from your server's `tools/list` re
 
 Inspect `m365agents.yml`, custom scripts, `environmentFolderPath` and the selected environment before invoking lifecycle operations. `dev` is a label, not evidence of shared scope or the intended tenant. Confirm `AGENT_SCOPE=shared` for direct sharing and verify the actual authenticated tenant/provider.
 
-The following are **independent, gated steps**, not a batch to execute unattended:
+The following are **independent, gated steps**, not a batch to execute unattended. Command syntax is the same in PowerShell and Bash:
 
-```powershell
+```sh
 wiqd auth status
 wiqd plugin provision --env dev
 wiqd plugin package --env dev
@@ -275,16 +334,33 @@ Provisioning requires explicit approval for that tenant/environment and changes 
 
 Select the exact produced ZIP, inspect its contents and calculate its digest:
 
+**Windows (PowerShell):**
+
 ```powershell
 $zip = 'REPLACE_WITH_EXACT_BUILT_ZIP_PATH'
 if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) { throw 'Select the built ZIP first.' }
 Get-FileHash -LiteralPath $zip -Algorithm SHA256
 ```
 
+**Linux (Bash):**
+
+```bash
+zip='REPLACE_WITH_EXACT_BUILT_ZIP_PATH'
+if [[ ! -f "$zip" ]]; then
+  printf '%s\n' 'Select the built ZIP first.' >&2
+  exit 1
+fi
+sha256sum -- "$zip"
+```
+
+Replace the example ZIP path before running the selected block. Keep `$zip` in the same terminal for the next command; quote it so paths containing spaces remain one argument.
+
 After approval to upload that exact file to the documented validation service:
 
-```powershell
-wiqd plugin validate --mode package --env dev --package-file $zip
+**Both shells:**
+
+```sh
+wiqd plugin validate --mode package --env dev --package-file "$zip"
 ```
 
 Source mode is offline and limited; package mode uploads. The inspected build defaults to **package**, not source. Some older official blog examples use bare validation and `deep`; prefer explicit modes supported by the installed version.
@@ -295,7 +371,9 @@ A changed source or rebuilt ZIP invalidates the previous evidence. Marketplace-r
 
 After separate audience approval on the verified shared deployment:
 
-```powershell
+**Both shells:**
+
+```sh
 wiqd plugin share --env dev --scope users --email 'APPROVED_TESTER_ADDRESS'
 ```
 
@@ -303,7 +381,7 @@ Replace the example address before use. Open only links returned by the successf
 
 ### Evaluate the skill in the target host
 
-**Run this manually in the selected Microsoft 365 Copilot experience, not in PowerShell, `npm test` or `npm start`.** This is a separate integration milestone; it has not been completed for this sample.
+**Run this manually in the selected Microsoft 365 Copilot experience, not in a shell, `npm test` or `npm start`.** This is a separate integration milestone; it has not been completed for this sample.
 
 Before entering the prompts:
 

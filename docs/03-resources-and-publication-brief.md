@@ -131,6 +131,17 @@ exclusion checks. Runtime source is unchanged from the exercised sample.
 | Evaluation sequencing | Skill prompts appeared before host setup and could be mistaken for npm tests | On 9 December 2026, separated local tool tests from manual host evaluation, moved prompts after setup, and documented missing injection-fixture preparation. Documentation link/fence and sequencing checks passed; no runtime source changed |
 | Instruction clarity | The revised Step 5 still described future prerequisites instead of a concrete local task | Replaced it with a sample-directory file-read command, a request/instruction/tool mapping and an explicit end to the local walkthrough. Clarified that conversational confirmation is not enforced by the demo server |
 | Distribution readability | Section 8's diagram labels were truncated in the reader's view | Replaced the flowchart with separate audience/distribution and commerce decision tables, retaining eligibility, administrator approval and customer setup boundaries |
+| Linux instructions | PowerShell-only navigation, file reads, health checks and hashing blocked Bash readers | Added Linux alternatives and labelled shared commands. Quoted variable arguments, retained placeholder/file guards and stopped dependent validation after a failed connector-add command |
+
+For the Linux documentation update, all 16 Bash/shared command blocks passed
+`bash -n`. Git Bash on Windows exercised the skill read, placeholder rejection,
+quoted connector/ZIP arguments containing spaces, stop-on-failed-add behaviour,
+missing-file rejection and SHA-256 output without tenant calls. Markdown
+fences, local links and affected heading anchors passed checks.
+Native Linux execution was not available for this validation; Linux-specific
+runtime behaviour, tool installation and WIQD authentication remain unverified.
+No server/test implementation changed, so the Node.js suite was not rerun for
+this documentation-only update.
 
 No hosted TLS/OAuth implementation, sign-in/refresh test, real cross-tenant
 test, target-host skill evaluation, Microsoft 365 package validation,

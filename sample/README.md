@@ -6,18 +6,27 @@ an Azure deployment tool or a production reference.
 
 ## Run
 
-Prerequisites: Node.js 22+ and npm. Commands are PowerShell-compatible.
+Prerequisites: Node.js 22+ and npm. Open a terminal in this `sample` directory.
+The following commands are the same in Windows PowerShell and Linux Bash:
 
-```powershell
+```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm start
 ```
 
-In a second terminal:
+In a second terminal, check the running server.
+
+**Windows (PowerShell):**
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:3000/health'
+```
+
+**Linux (Bash; requires curl):**
+
+```bash
+curl --fail --silent --show-error http://127.0.0.1:3000/health
 ```
 
 The server binds only to `127.0.0.1:3000`. Stop it with Ctrl+C.
