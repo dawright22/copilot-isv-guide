@@ -23,6 +23,21 @@ Invoke-RestMethod 'http://127.0.0.1:3000/health'
 The server binds only to `127.0.0.1:3000`. Stop it with Ctrl+C.
 Tests create an ephemeral listener and close it automatically.
 
+## What the tests do and do not evaluate
+
+`npm test` runs `node --test server.test.mjs`. It calls MCP tools directly over
+local HTTP to check protocol and server behaviour. It does **not** load
+`SKILL.md`, invoke a language model, accept natural-language test prompts or
+connect to Microsoft 365. `npm start` only starts the local server.
+
+Read the skill locally, then defer its behavioural evaluation until an
+authenticated HTTPS service and supported Microsoft 365 plugin are configured,
+validated and available to an approved tester. Enter the example prompts in
+that Copilot experience, not in the npm test process. Follow
+[the target-host evaluation instructions](../docs/02-technical-guide.md#evaluate-the-skill-in-the-target-host)
+for prerequisites, synthetic fixtures and evidence. No automated model evaluator
+or authenticated remote deployment is supplied here.
+
 ## Contents
 
 - `server.mjs`: two read tools and one in-memory review-request write over
