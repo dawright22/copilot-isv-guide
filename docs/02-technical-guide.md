@@ -371,5 +371,3 @@ For any partner-specific integration issue, capture a minimal sanitised repro, e
 Require validated identity and data boundaries; a proven approval path for consequential writes; durable idempotency; reviewed tool schemas and untrusted-content handling; bounded timeouts, retries and payloads; cancellation; rate/concurrency limits; privacy-preserving telemetry; dependency review; key/credential rotation; tenant onboarding and removal; versioning and rollback; support and incident ownership.
 
 For infrastructure work with Git-Ape, use its development-only deployment lifecycle and explicit confirmation/security gates. Do not assume skill instructions mechanically enforce these controls in every host. No production deployment approval is implied.
-
-Before this tutorial can claim end-to-end Microsoft 365 readiness, attach a real supported-host run, OAuth refresh and denial evidence, exact package validation, acquisition/consent screenshots, and a verified publishing-route decision. Those checks have **not** been run here.
