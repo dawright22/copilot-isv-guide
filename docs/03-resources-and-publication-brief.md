@@ -129,6 +129,7 @@ exclusion checks. Runtime source is unchanged from the exercised sample.
 | Maintenance | Stateless transport could be reused across unrelated requests | Fresh MCP server/transport per request |
 | Publication privacy | Private coordination could enter a public repository | Internal notes and unapproved partner details excluded; session originals preserved |
 | Evaluation sequencing | Skill prompts appeared before host setup and could be mistaken for npm tests | On 9 December 2026, separated local tool tests from manual host evaluation, moved prompts after setup, and documented missing injection-fixture preparation. Documentation link/fence and sequencing checks passed; no runtime source changed |
+| Instruction clarity | The revised Step 5 still described future prerequisites instead of a concrete local task | Replaced it with a sample-directory file-read command, a request/instruction/tool mapping and an explicit end to the local walkthrough. Clarified that conversational confirmation is not enforced by the demo server |
 
 No hosted TLS/OAuth implementation, sign-in/refresh test, real cross-tenant
 test, target-host skill evaluation, Microsoft 365 package validation,

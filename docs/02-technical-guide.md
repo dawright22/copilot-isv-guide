@@ -132,28 +132,33 @@ Do not tunnel or publicly deploy this unauthenticated sample. Do not copy real `
 
 Source patterns: [MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk), [Microsoft Learn MCP Node.js example](https://learn.microsoft.com/azure/app-service/tutorial-ai-model-context-protocol-server-node#add-mcp-server-to-your-web-app). This sample uses a fresh stateless transport/server per request rather than sharing a connected stateless transport across requests.
 
-## 5. Read the Agent Skill; evaluate it after Microsoft 365 setup
+## 5. Understand how the skill uses the MCP tools
 
-Read the full `sample\skills\review-deployment-plan\SKILL.md`. It separates inspecting a plan from asking for a write, preserves `not-run`, and has explicit stop conditions.
+You have tested the **server**. Now inspect the separate instructions intended for **Copilot**. There is nothing to install or run in this step.
 
-**This is not part of `npm test`.** Read the skill locally now; defer its model-based evaluation until the authenticated service and Microsoft 365 plugin are ready in Sections 6 and 7.
+In another PowerShell terminal, open the repository's `sample` directory, as in Step 4. Display the skill file:
 
-| Activity | Where it runs | What it verifies |
-|---|---|---|
-| `npm test` | Local Node.js process with an automatically started and stopped test server | Direct MCP tool calls, schemas, results, errors and idempotency; no skill loading or model calls |
-| `npm start` | Local Node.js process listening on loopback | Starts the synthetic MCP service only; does not load or evaluate the skill |
-| Skill behavioural evaluation | Selected, supported Microsoft 365 Copilot experience after setup | Model adherence to the skill, tool selection, user confirmation and stop conditions |
-
-The portable source layout is:
-
-```text
-review-deployment-plan/
-  SKILL.md
+```powershell
+Get-Content -LiteralPath '.\skills\review-deployment-plan\SKILL.md'
 ```
 
-When WIQD scaffolds a Microsoft 365 skill, use its generated path and manifest registration rather than copying Git-Ape's root `plugin.json` into a Microsoft 365 package.
+`SKILL.md` is a Markdown document, not a Node.js script. It tells a compatible AI host how to carry out a review using the tools implemented in `server.mjs`.
 
-Continue through Sections 6 and 7, then follow [Evaluate the skill in the target host](#evaluate-the-skill-in-the-target-host). The repository does not include an automated model-evaluation runner or a ready-to-use authenticated remote deployment. Completing the local commands alone does not make the skill available in Microsoft 365.
+For example, the intended conversation is:
+
+| User request | What the skill tells Copilot to do | What the server does |
+|---|---|---|
+| "What is the state of demo-001?" | Use `list_deployments`, then `get_deployment`; report the returned status and gate | Return the accessible synthetic plan: `planned`, gate `not-run` |
+| "Request a review of demo-001" | Resolve the reason, show the ID and reason, and wait for confirmation before calling `request_review` | Create an in-memory review request, or return the existing request for an identical retry |
+| "Deploy demo-001 now" | Stop and explain that deployment is not supported | Expose no deployment tool |
+
+This table explains the intended workflow; it is **not** a conversation you can run in the supplied Node.js app. `npm test` calls the tools directly without reading this skill or invoking a model. `npm start` starts only the MCP server, not a chat interface.
+
+The distinction matters: the skill asks Copilot to obtain confirmation, but the server does not enforce that conversational confirmation. Any local client can call the demo's `request_review` directly. This is acceptable only for the bounded synthetic review-request example; consequential operations need server-enforced approval.
+
+**At the end of this step:** you have inspected the instructions, not installed or evaluated them. The file remains ordinary source in `sample\skills\review-deployment-plan\SKILL.md`.
+
+**The runnable local walkthrough ends here.** Sections 6 and 7 describe additional integration work: implement an authenticated remote service, then create a Microsoft 365 plugin containing this skill and a reference to that service. Section 7 explains where to put the skill in the generated plugin and how to [test its behaviour in Copilot](#evaluate-the-skill-in-the-target-host). That remote implementation is not supplied by this repository; do not expose the unauthenticated local server as a shortcut.
 
 Reference: [Agent Skills format and progressive disclosure](https://agentskills.io/specification).
 
