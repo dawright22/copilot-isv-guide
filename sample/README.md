@@ -15,7 +15,10 @@ npm test
 npm start
 ```
 
-In a second terminal, check the running server.
+After `npm start`, leave that terminal running. Open a second terminal in the
+same environment (the same machine, WSL instance or container) to check the
+server. `npm test` starts and stops its own temporary server; it does not leave
+a service listening on port 3000.
 
 **Windows (PowerShell):**
 
@@ -29,8 +32,51 @@ Invoke-RestMethod 'http://127.0.0.1:3000/health'
 curl --fail --silent --show-error http://127.0.0.1:3000/health
 ```
 
-The server binds only to `127.0.0.1:3000`. Stop it with Ctrl+C.
-Tests create an ephemeral listener and close it automatically.
+Expected health response: `{"status":"local-demo","authentication":"none"}`.
+Keep the server running, then open this `sample` directory in the second terminal
+and call the MCP tools (same commands in PowerShell and Bash):
+
+```sh
+npm run demo
+```
+
+The client initialises MCP, discovers the three tools, lists accessible plans and
+reads `demo-001`. Output includes `planned` and gate `not-run`. It performs no
+write and does not load the skill or invoke a model.
+
+For an optional in-memory review request:
+
+```sh
+npm run demo -- --request-review
+```
+
+This adds a review with reason `Synthetic walkthrough review` and status
+`awaiting-human-review`; it does not approve or deploy resources. Repeating it
+against the same running server returns the same request ID, using the fixed
+idempotency key `npm-demo-review-v1`.
+
+**Only after these tool calls**, stop the server in the first terminal with
+Ctrl+C. Restart `npm start` if you want to call the tools again. The server binds
+only to `127.0.0.1:3000`; tests use an ephemeral listener and close it automatically.
+
+### Interpret the output
+
+| Output | Meaning |
+|---|---|
+| Final test summary with `fail 0` and all tests passing | The local test suite passed |
+| `Demo request failed: request entity too large` during `npm test` | Expected log from the oversized-body rejection test, not a failed test; check the final test summary |
+| `{"status":"local-demo","authentication":"none"}` | The GET `/health` check succeeded |
+| `METHOD_NOT_ALLOWED: stateless demo accepts POST only` | A browser or GET request reached `/mcp`; open `/health` instead. MCP clients use POST with protocol messages |
+| `curl: (7) Failed to connect` | No connection was established from that terminal; check the server is still running in the same environment and inspect its errors. This is different from an HTTP 405 response |
+
+The clickable startup link opens `/health`. There is no browser chat UI, and
+visiting `/mcp` is not a valid MCP protocol test. Do not expose the demo publicly
+or change its loopback binding to work around a connection failure.
+
+For WSL Ubuntu, run `node -p 'process.platform'` and `command -v node npm`.
+The platform must be `linux`, with Linux executable paths, not Windows npm
+under `/mnt/c/Program Files/`. Install a Linux Node.js 22+ runtime if necessary,
+then reinstall dependencies with the documented `npm ci` command.
 
 ## What the tests do and do not evaluate
 
@@ -51,6 +97,8 @@ or authenticated remote deployment is supplied here.
 
 - `server.mjs`: two read tools and one in-memory review-request write over
   stateless Streamable HTTP.
+- `client.mjs`: runnable SDK client for `npm run demo`, with an explicit optional
+  review-request write.
 - `server.test.mjs`: SDK-client protocol and domain tests over loopback HTTP.
 - `skills/review-deployment-plan/SKILL.md`: an Agent Skill, not an installed
   Microsoft 365 package.

@@ -105,7 +105,7 @@ npm test
 npm start
 ```
 
-In another terminal, check the running server.
+Leave `npm start` running, then open another terminal in the same environment (the same machine, WSL instance or container) to check the server. `npm test` closes its own temporary listener when it finishes; it does not leave port 3000 running.
 
 **Windows (PowerShell):**
 
@@ -119,7 +119,51 @@ Invoke-RestMethod 'http://127.0.0.1:3000/health'
 curl --fail --silent --show-error http://127.0.0.1:3000/health
 ```
 
-Expected health fields: `status=local-demo`, `authentication=none`. Stop the server with Ctrl+C. Port 3000 must be free. The tests choose an ephemeral port and close it themselves.
+Expected health fields: `status=local-demo`, `authentication=none`. **Keep the server running for the tool calls below.** Port 3000 must be free when starting it. The tests choose an ephemeral port and close it themselves.
+
+The startup link opens `/health`, which you can also visit in a browser. `/mcp` is not a web page: a browser GET returns HTTP 405 with `METHOD_NOT_ALLOWED: stateless demo accepts POST only`. That response means the browser reached the server; it is not the same as curl error 7, which means that terminal could not establish a connection.
+
+During `npm test`, `Demo request failed: request entity too large` is the expected server log from the oversized-body rejection case. Check the final summary for zero failures. See the [sample output guide](../sample/README.md#interpret-the-output) for troubleshooting; do not expose the loopback server as a workaround.
+
+### Call the MCP tools from Terminal 2
+
+Keep Terminal 1 occupied by `npm start`. In Terminal 2, navigate to the same repository's `sample` directory using the PowerShell or Bash command at the start of this section. Run:
+
+```sh
+npm run demo
+```
+
+This executes the complete [`sample/client.mjs`](../sample/client.mjs), not a fragment to paste into a console. It initialises an MCP connection to port 3000, discovers the tools, lists the accessible plans and reads `demo-001`. It does not create a review request or load the Agent Skill.
+
+Expected JSON output, apart from npm's command banner:
+
+```json
+{
+  "tools": ["list_deployments", "get_deployment", "request_review"],
+  "list_deployments": {
+    "deployments": [
+      { "deploymentId": "demo-001", "status": "planned", "gate": "not-run" }
+    ]
+  },
+  "get_deployment": {
+    "deployment": { "deploymentId": "demo-001", "status": "planned", "gate": "not-run" }
+  }
+}
+```
+
+To try the **optional synthetic write**, explicitly run:
+
+```sh
+npm run demo -- --request-review
+```
+
+This repeats the reads and adds `request_review` to the output, including a generated `requestId`, reason `Synthetic walkthrough review` and status `awaiting-human-review`. It only writes an in-memory review request; it does not approve or deploy anything. The client uses the fixed key `npm-demo-review-v1`, so repeating this command while the same server is running returns the same request ID. Restarting the server clears that history.
+
+**Now return to Terminal 1 and press Ctrl+C.** You have completed the local server/client walkthrough. Continue to Step 5 to inspect the skill file; that step does not need a running server. If you stopped the server earlier, restart `npm start` before running either demo command.
+
+If the client cannot connect, it exits with an error; it does not start a replacement server. In WSL Ubuntu, ensure Node and npm are Linux installations: `node -p 'process.platform'` must print `linux`, and `command -v node npm` must not point into `/mnt/c/Program Files/`. Windows npm launched from WSL can start a Windows process while Ubuntu curl/client connects to Ubuntu loopback.
+
+### Tool contracts and implementation
 
 The implementation uses `@modelcontextprotocol/sdk` 1.32.2, Express 5.3.0 and Zod 4.6.7. `package-lock.json` freezes the resolved dependency tree. This is JavaScript ESM; there is no TypeScript build or type-check claim.
 
@@ -131,20 +175,7 @@ The implementation uses `@modelcontextprotocol/sdk` 1.32.2, Express 5.3.0 and Zo
 
 All successes return `structuredContent` and a JSON text representation. Known domain failures return `isError: true`; unexpected failures are not converted into success-shaped defaults.
 
-The test client performs MCP initialisation before discovery/invocation. A raw HTTP GET or a health response is not a protocol test. The tests exercise the SDK's `Client` and `StreamableHTTPClientTransport` against the real loopback endpoint:
-
-```javascript
-await client.connect(
-  new StreamableHTTPClientTransport(new URL(`${base}/mcp`))
-);
-const { tools } = await client.listTools();
-const value = await client.callTool({
-  name: "get_deployment",
-  arguments: { deploymentId: "demo-001" }
-});
-```
-
-This extract runs inside the complete test harness, which defines and cleans up the server and client.
+Both `client.mjs` and the test suite use the SDK's `Client` and `StreamableHTTPClientTransport` to perform MCP initialisation before discovery/invocation. A raw HTTP GET or health response is not a protocol test. Unlike `npm run demo`, `npm test` starts its own server on an ephemeral port, exercises both successful and failing operations, and closes it automatically.
 
 ### Deliberate limits
 

@@ -132,6 +132,8 @@ exclusion checks. Runtime source is unchanged from the exercised sample.
 | Instruction clarity | The revised Step 5 still described future prerequisites instead of a concrete local task | Replaced it with a sample-directory file-read command, a request/instruction/tool mapping and an explicit end to the local walkthrough. Clarified that conversational confirmation is not enforced by the demo server |
 | Distribution readability | Section 8's diagram labels were truncated in the reader's view | Replaced the flowchart with separate audience/distribution and commerce decision tables, retaining eligibility, administrator approval and customer setup boundaries |
 | Linux instructions | PowerShell-only navigation, file reads, health checks and hashing blocked Bash readers | Added Linux alternatives and labelled shared commands. Quoted variable arguments, retained placeholder/file guards and stopped dependent validation after a failed connector-add command |
+| Local walkthrough completeness | The guide stopped the server before showing a non-runnable SDK fragment, and startup advertised a POST-only endpoint as a browser link | Added `npm run demo` with read-only defaults and an explicit optional review request; moved shutdown after tool calls; changed the clickable startup URL to `/health` |
+| Connection diagnosis | A successful browser request and refused Ubuntu curl connection were initially conflated | Recorded the user's Windows-npm/Linux-curl mismatch and added WSL runtime checks; retained loopback binding and distinguished HTTP 405 from connection refusal |
 
 For the Linux documentation update, all 16 Bash/shared command blocks passed
 `bash -n`. Git Bash on Windows exercised the skill read, placeholder rejection,
@@ -142,6 +144,18 @@ Native Linux execution was not available for this validation; Linux-specific
 runtime behaviour, tool installation and WIQD authentication remain unverified.
 No server/test implementation changed, so the Node.js suite was not rerun for
 this documentation-only update.
+
+The subsequent runnable-client update changed runtime source and added one
+focused integration subtest. A fresh locked install, syntax checks and the full
+suite passed: 13 subtests plus their parent, 14 reported tests, zero failures.
+A separate Windows CLI exercise verified the startup health link, GET `/health`,
+expected GET `/mcp` rejection, `npm run demo` read output, explicitly requested
+review creation/replay and a nonzero client exit after server shutdown. The
+temporary server was stopped; local Markdown links and fences passed checks.
+Self-review ensured the default command does not write or claim skill/model
+evaluation, and the optional write uses only the bounded synthetic review tool.
+Native WSL/Linux execution and resolution on the user's machine remain
+unverified; these checks do not claim to validate that environment.
 
 No hosted TLS/OAuth implementation, sign-in/refresh test, real cross-tenant
 test, target-host skill evaluation, Microsoft 365 package validation,

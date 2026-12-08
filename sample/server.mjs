@@ -147,7 +147,10 @@ export function createDemoApp() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const listener = createDemoApp().listen(3000, "127.0.0.1", () => {
-    console.log("Synthetic local MCP demo: http://127.0.0.1:3000/mcp");
+    console.log("Synthetic local MCP demo is running. Leave this terminal open.");
+    console.log("Browser / health check: http://127.0.0.1:3000/health");
+    console.log("MCP clients: POST /mcp on the same host and port (not a browser page).");
+    console.log("Run curl from a second terminal in the same environment. Stop with Ctrl+C.");
   });
   listener.on("error", error => {
     console.error("Cannot start demo:", error.message);

@@ -5,6 +5,7 @@ import { request } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { createDemoApp } from "./server.mjs";
+import { runDemo } from "./client.mjs";
 
 test("synthetic MCP contract over real loopback HTTP", async t => {
   const listener = createDemoApp().listen(0, "127.0.0.1");
@@ -111,5 +112,21 @@ test("synthetic MCP contract over real loopback HTTP", async t => {
     for (const method of ["GET", "DELETE"]) {
       assert.equal((await fetch(`${base}/mcp`, { method })).status, 405);
     }
+  });
+  await t.test("walkthrough client reads by default and creates a review only when requested", async () => {
+    const url = new URL(`${base}/mcp`);
+    const read = await runDemo({ url });
+    assert.deepEqual(read.tools.sort(), ["get_deployment", "list_deployments", "request_review"]);
+    assert.deepEqual(read.list_deployments, {
+      deployments: [{ deploymentId: "demo-001", status: "planned", gate: "not-run" }]
+    });
+    assert.deepEqual(read.get_deployment, {
+      deployment: { deploymentId: "demo-001", status: "planned", gate: "not-run" }
+    });
+    assert.equal(Object.hasOwn(read, "request_review"), false);
+    const write = await runDemo({ url, requestReview: true });
+    assert.equal(write.request_review.review.status, "awaiting-human-review");
+    const replay = await runDemo({ url, requestReview: true });
+    assert.deepEqual(replay.request_review, write.request_review);
   });
 });

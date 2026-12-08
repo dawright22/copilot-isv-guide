@@ -54,7 +54,19 @@ Invoke-RestMethod 'http://127.0.0.1:3000/health'
 curl --fail --silent --show-error http://127.0.0.1:3000/health
 ```
 
-Stop with Ctrl+C. Do not tunnel or publicly expose the unauthenticated sample.
+Leave the server running. In the second terminal, open the repository's `sample`
+directory and invoke the tools (PowerShell or Bash):
+
+```sh
+npm run demo
+```
+
+This lists the tools and synthetic plans, then reads `demo-001`. To explicitly
+create an in-memory review request, run `npm run demo -- --request-review`.
+Neither command loads the Agent Skill or invokes a model.
+
+After the tool calls finish, stop the server in the first terminal with Ctrl+C.
+Do not tunnel or publicly expose the unauthenticated sample.
 See the [sample's limits](sample/README.md#safety-and-completeness) before use.
 
 ## Scope and status
