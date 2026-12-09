@@ -1,7 +1,8 @@
 # Copilot ISV guide
 
 Draft practical guidance for ISVs building MCP-backed integrations and Agent
-Skills for Microsoft 365 Copilot, using Git-Ape's engineering patterns.
+Skills for Microsoft 365 Copilot, within this guide is also the use of Git-Ape
+an Agentic Paltform Tool that use natrual language and human control to deploy resources and engineering patterns.
 
 **Draft, not a production reference or an endorsed Microsoft publication.**
 The local sample is exercised over HTTP. OAuth, Microsoft 365 tenant integration,
