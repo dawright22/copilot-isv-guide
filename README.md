@@ -2,11 +2,11 @@
 
 Draft practical guidance for ISVs building MCP-backed integrations and Agent
 Skills for Microsoft 365 Copilot, within this guide is also the use of Git-Ape
-an Agentic Platform Tool that use natural language and human control to deploy resources and engineering patterns. The method to build and deploy is your choice this article give all options.
+an Agentic Platform Tool that use natural language and human control to deploy resources and engineering patterns. The method to build and deploy is your choice this article gives all available options.
 
 **Draft, not a production reference or an endorsed Microsoft publication.**
 The local sample is exercised over HTTP. OAuth, Microsoft 365 tenant integration,
-package validation and public certification have not been completed.
+package validation and public certification have not been completed. you
 
 ## Read
 
