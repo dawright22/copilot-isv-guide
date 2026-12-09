@@ -1,4 +1,4 @@
-# From MCP server to Microsoft 365 Copilot: a practical ISV publishing guide
+# Agents Skill Tools what to build: a practical ISV publishing guide
 
 **Editorial draft | 8 December 2026 | Not submitted for publication**
 
