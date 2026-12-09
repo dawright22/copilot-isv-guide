@@ -1,5 +1,5 @@
 # Agents, Skills or Tools what to build and how to do it:
-## a practical ISV publishing guide
+## A practical ISV publishing guide
 
 **Editorial draft | 8 December 2026 | Not submitted for publication**
 
