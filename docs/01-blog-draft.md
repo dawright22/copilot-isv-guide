@@ -1,4 +1,4 @@
-# Agents, Skills or Tools what to build and how to do it:
+# Agents, Skills or Plugins what to build and how to do it:
 ## A practical ISV publishing guide
 
 **Editorial draft | 8 December 2026 | Not submitted for publication**
